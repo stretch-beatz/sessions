@@ -61,7 +61,7 @@ let line = "<~@4 0@8>".pick([chooseWith(run(lines.length).div(lines.length).slow
 
 line.vis_score_lyrics('Singers')
 
-stack("~",
+$: stack("~",
   base("<~@2 1 2 3@2 4@2 2 5 >".pick(prog.output),8,4)
   .euclid(base("<~@8 1 2 3@2 4@2 2 5 >".pick(prog.output), 5),8)
   .as("n:penv").scale("c4:minor").clip(0.90).patt("0.15")
@@ -111,8 +111,9 @@ stack("~",
 ).cpm(124.5/4).room(0.3)
 .pianoroll()
 
-await initHydra({ feedStrudel:1, detectAudio:true }) //strudel = s0
+
+
+await initHydra({ feedStrudel:1}) //strudel = s0
 // hydra code
 s1.init({src: score.canvas})
-src(s1).add(s0)
-  .out(o0)
+src(s1).add(s0).out(o0)

@@ -689,7 +689,7 @@ Object.getPrototypeOf(silence).vis_lyrics = function(label, lane = 0) {
 
 // Two 4/4 bars per page, up to four note groups, each with optional lyrics.
 class ScoreVisualiser extends CachedCanvasVisualiser {
-  constructor({ vexflow, width = 1920, height = 1080, leftPadding = 105 } = {}) {
+  constructor({ vexflow, width = 960, height = 540, leftPadding = 105 } = {}) {
     super(width, height)
     if (!vexflow?.Renderer || !vexflow?.StaveNote) {
       throw new TypeError('ScoreVisualiser requires VexFlow; use await createScoreVisualiser()')
