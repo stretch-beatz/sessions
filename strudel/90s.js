@@ -1,14 +1,10 @@
 // @title 90s
 // @by stretch___beatz
 
-
-
-
-
 const { init, rockstar_pro } = await import('https://esm.sh/rockstar-strudel')
 await init()
 
-const score = await createScoreVisualiser({leftPadding: 480})
+const score = await createScoreVisualiser()
 score.start()
 
 var prog = await rockstar_pro`
@@ -33,7 +29,7 @@ Say memory
 Say fire
 `
 
-var prog2 = await rockstar_pro`
+prog= await rockstar_pro`
 echo is rising higher still
 echo is rising through the pain
 echo is rising past the damage
@@ -66,22 +62,14 @@ $: stack("~",
   .euclid(base("<~@8 1 2 3@2 4@2 2 5 >".pick(prog.output), 5),8)
   .as("n:penv").scale("c4:minor").clip(0.90).patt("0.15")
   .s("square").delay(0.3).dfb(0.3).dt(60/128).gain(0.7),
-
-
-
-
-
-
-
-
       
   "<~@4 0@8>".pick([
   base("<1 2 3@2 4@2 >".pick(prog.output),6,1)
-  .euclid("<0 1@2 2>".add(base("<~@4 1 2 3@2 4@2 2 5 >".pick(prog.output), 6,1)),8)
-  .scale("c4:minor").s("square").gain(0.01)
+  .euclidLegato("<0 1@2 2>".add(base("<~@4 1 2 3@2 4@2 2 5 >".pick(prog.output), 6,1)),8)
+  .clip(0.5)
+    .scale("c4:minor").s("square").gain(0.01)
     ])
-        .vis_score_notes('Singers'),
-
+   .vis_score_notes('Singers'),
       
   base("<~@16 [0,1] ~@2 [0,2]>".pick(prog.output), 5)
   .euclid(base("<1 2 3@2 4@2 2 4 >".pick(prog.output), 8 ,1),8)
@@ -93,10 +81,6 @@ $: stack("~",
   .scale("c2:minor").note().clip(0.9)
   .layer(x=>x.s("z_sawtooth").delay(0.6).dfb(0.5).dt(60/125*3/4).pan(0.55).gain(0.8)
       ,x=>x.s("z_square").lpf(300).lpe(2).lpa(-1.5).lpd(0.1).lpr(0.05).pan(0.45).gain(1)).color("green"),
-
-
-
-      
       
   "<0@4 [0,1]@8 [0,1,2]@4 [0,1,2,3]@4>".pickRestart([
    stack(s("oh*16").pan(0.45).gain("[0.08 0.16]*4").release(0),s("hh*4").pan(0.7).gain(0.20)),
@@ -111,9 +95,8 @@ $: stack("~",
 ).cpm(124.5/4).room(0.3)
 .pianoroll()
 
+score.addDisplayButton('Open score display')
 
-
-await initHydra({ feedStrudel:1}) //strudel = s0
-// hydra code
-s1.init({src: score.canvas})
+await initHydra({ feedStrudel: 1, width: 960, height: 540 })
+s1.init({ src: score.canvas, dynamic: true })
 src(s1).add(s0).out(o0)
