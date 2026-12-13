@@ -1,25 +1,40 @@
 //@title TB303 test
 //@by stretch_beatz
 
-const tb303 = register('tb303', function(wave, tune, cutoff, res, envMod, decay, accent, drive, pat) {
-  // Always grab the incoming pattern from the last actual argument passed
-  const p = arguments[arguments.length - 1];
+// tb303(wave=0, cutoff=0.5, res=0, envMod=0.5, decay=0.35, accent=0.5, drive=0)
 
-  // If fewer than 8 knobs were passed, shift undefined into the omitted slots
+/**
+ * Applies a TB-303-style acid bass synthesis to a pattern.
+ *
+ * All synthesis controls accept patterns or scalar values from 0 to 1.
+ * Omitted controls use their default values.
+ *
+ * @param {Pattern|number|string} [wave=0] Oscillator waveform: 0 for sawtooth, 1 for square.
+ * @param {Pattern|number|string} [cutoff=0.5] Filter cutoff, from approximately 65 Hz to 3200 Hz.
+ * @param {Pattern|number|string} [res=0] Filter resonance, from clean to maximum emphasis.
+ * @param {Pattern|number|string} [envMod=0.5] Filter envelope depth; 0.5 provides classic pluck depth.
+ * @param {Pattern|number|string} [decay=0.35] Filter and amplitude decay.
+ * @param {Pattern|number|string} [accent=0] Accent amount for filter, envelope, decay, and gain.
+ * @param {Pattern|number|string} [drive=0] Distortion amount.
+ * @returns {Pattern} The TB-303-style synthesized pattern.
+ */
+const tb303 = register('tb303', function(wave, cutoff, res, envMod, decay, accent, drive, pat) {
+  // Always grab the incoming pattern from the last actual argument passed
   const n = arguments.length - 1;
+  const p = arguments[n];
+
+  // If fewer than 7 knobs were passed, shift undefined into the omitted slots
   wave   = reify(n > 0 ? wave   : 0);     // 0 = Sawtooth (default), 1 = Square
-  tune   = reify(n > 1 ? tune   : 0.5);   // 0.5 = Center detent (0 semitones)
-  cutoff = reify(n > 2 ? cutoff : 0.5);   // 0.5 = ~450Hz sweet spot
-  res    = reify(n > 3 ? res    : 0);     // 0 = Clean bass (Roland manual start)
-  envMod = reify(n > 4 ? envMod : 0.5);   // 0.5 = Classic pluck depth
-  decay  = reify(n > 5 ? decay  : 0.35);  // 0.35 = ~220ms (Roland manual start)
-  accent = reify(n > 6 ? accent : 0.5);   // 0.5 = Moderate accent circuit response
-  drive  = reify(n > 7 ? drive  : 0);     // 0 = Clean hardware out
+  cutoff = reify(n > 1 ? cutoff : 0.5);   // 0.5 = ~450Hz sweet spot
+  res    = reify(n > 2 ? res    : 0);     // 0 = Clean bass (Roland manual start)
+  envMod = reify(n > 3 ? envMod : 0.5);   // 0.5 = Classic pluck depth
+  decay  = reify(n > 4 ? decay  : 0.35);  // 0.35 = ~220ms (Roland manual start)
+  accent = reify(n > 5 ? accent : 0);     // 0 = Moderate accent circuit response
+  drive  = reify(n > 6 ? drive  : 0);     // 0 = Clean hardware out
 
   const acc = p.withValue(() => 1).mul(accent);
 
   return p
-    .add(note(tune.sub(0.5).mul(10)))
     .s(chooseWith(wave,["sawtooth","square"]))
     .ftype("ladder")
     .lpf(cutoff.pow(2).range(65, 3200).add(acc.mul(350)))
